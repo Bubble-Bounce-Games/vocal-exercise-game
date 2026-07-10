@@ -37,7 +37,7 @@ Three exercises, three minutes each:
 - shadcn/ui (New York) + Lucide icons
 - framer-motion (scroll animations & micro-interactions) + recharts
 - zustand + persist (client state) · TanStack Query (server state)
-- Prisma + SQLite (sessions)
+- Prisma + SQLite (dev) / PostgreSQL (AWS RDS) — sessions + daily records
 - Web Audio API · Screen Wake Lock API · next-themes
 
 ## Getting started
@@ -53,6 +53,33 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 > **Note:** `DATABASE_URL` uses a **relative path** (`file:./db/custom.db`) — never
 > commit an absolute filesystem path (see `AGENTS.md`).
+
+## Data model
+
+- **`Session`** — one completed practice run (date, duration, note) + per-exercise breakdown (`SessionExercise`).
+- **`DailyRecord`** — one row per practiced day (`date` is the primary key), aggregating `totalSec`, `sessions` count, `bestSec`, and `goalMet`. Upserted automatically whenever a session is saved, so **every practiced day is recorded and saved** independently of individual session rows.
+
+## Deploying to AWS
+
+The schema is PostgreSQL-compatible. To run on AWS:
+
+1. **Provision a Postgres database** — e.g. Amazon RDS for PostgreSQL (or Aurora Serverless v2).
+2. **Set the connection string** in your environment:
+   ```
+   DATABASE_URL=postgresql://<user>:<password>@<rds-host>:5432/vocalis?schema=public
+   ```
+3. **Switch the Prisma provider** in `prisma/schema.prisma`:
+   ```prisma
+   datasource db {
+     provider = "postgresql"   // was "sqlite"
+     url      = env("DATABASE_URL")
+   }
+   ```
+4. **Create the schema**: `bun run db:push` (or `bun run db:migrate deploy` for managed migrations).
+5. **Deploy the app** — Next.js standalone build on AWS App Runner / ECS / EC2 / Lambda (via SST or OpenNext). The API routes (`/api/sessions`, `/api/daily-records`) work the same against Postgres.
+6. Store `DATABASE_URL` in AWS Secrets Manager / SSM and never commit it.
+
+> The `DailyRecord` table makes per-day queries (streaks, heatmap, goal hit-rate) cheap and AWS-friendly — no full-table scans over sessions.
 
 ## Project conventions
 

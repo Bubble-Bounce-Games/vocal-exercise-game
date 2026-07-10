@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
 import { EXERCISES } from '@/lib/vocal-data'
 import { useVocalStore } from '@/lib/vocal-store'
 import { useVocalTimer } from '@/hooks/use-vocal-timer'
@@ -16,6 +17,7 @@ import { StatsPanel } from '@/components/vocal/stats-panel'
 import { Footer } from '@/components/vocal/footer'
 import { ScrollReveal } from '@/components/vocal/scroll-reveal'
 import { CompletionWatcher } from '@/components/vocal/completion-watcher'
+import { MagicButton } from '@/components/vocal/magic-button'
 
 export default function Home() {
   // drive the 1s tick + chime
@@ -77,20 +79,14 @@ export default function Home() {
                 </ScrollReveal>
 
                 <ScrollReveal className="mt-8 flex justify-center" delay={0.1}>
-                  <button
+                  <MagicButton
                     onClick={beginSession}
-                    className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-background transition hover:opacity-90"
+                    size="lg"
+                    icon={<ArrowRight className="h-4 w-4" />}
+                    ariaLabel={`Start full ${totalMin}-minute session`}
                   >
                     Start full {totalMin}-minute session
-                    <motion.span
-                      aria-hidden
-                      className="inline-block"
-                      animate={{ x: [0, 4, 0] }}
-                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                      →
-                    </motion.span>
-                  </button>
+                  </MagicButton>
                 </ScrollReveal>
               </section>
 

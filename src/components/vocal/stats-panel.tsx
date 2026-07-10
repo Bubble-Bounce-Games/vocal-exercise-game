@@ -43,10 +43,13 @@ export function StatsPanel() {
     mutationFn: async () => {
       // read fresh state at call time to avoid stale closures
       const state = useVocalStore.getState()
+      const durationSec = state.logs.reduce((s, l) => s + l.completedSec, 0)
       const payload = {
         date: new Date().toISOString(),
-        durationSec: state.logs.reduce((s, l) => s + l.completedSec, 0),
+        durationSec,
         note: state.currentNote.trim() || null,
+        // record whether the daily goal was met with this session
+        goalMet: durationSec / 60 >= state.dailyGoalMin,
         exercises: EXERCISES.map((e, i) => ({
           id: e.id,
           name: e.name,
@@ -64,6 +67,7 @@ export function StatsPanel() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
+      queryClient.invalidateQueries({ queryKey: ['daily-records'] })
       // clear the just-finished session state so the save button disappears
       resetAll()
     },

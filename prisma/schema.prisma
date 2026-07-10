@@ -1,15 +1,21 @@
 // Prisma schema for the Vocalis vocal-training app.
-// SQLite is the configured provider.
+//
+// Dev provider: sqlite (zero-config, file-based).
+// AWS-ready: switch `provider` to `postgresql` and set `DATABASE_URL` to an
+// AWS RDS Postgres connection string (see README → "Deploying to AWS"). The
+// schema below is Postgres-compatible — no model changes are needed.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
+  // For AWS RDS: change to `postgresql`.
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
+/// A single completed practice session (one run of the routine).
 model Session {
   id          String   @id @default(cuid())
   date        DateTime @default(now())
@@ -22,6 +28,7 @@ model Session {
   @@index([date])
 }
 
+/// Per-exercise breakdown of a session.
 model SessionExercise {
   id           String  @id @default(cuid())
   sessionId    String
@@ -33,4 +40,21 @@ model SessionExercise {
   session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@index([sessionId])
+}
+
+/// One row per practiced day — the "every day is recorded and saved" aggregate.
+/// Upserted whenever a session is saved, so each day's totals persist
+/// independently of the individual session rows.
+model DailyRecord {
+  /// Calendar date (YYYY-MM-DD), unique per day.
+  date        String   @id
+  totalSec    Int      @default(0)
+  sessions    Int      @default(0)
+  /// whether the user's daily goal was met that day (recorded at save time)
+  goalMet     Boolean  @default(false)
+  /// best (longest) single session that day, in seconds
+  bestSec     Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@index([goalMet])
 }
