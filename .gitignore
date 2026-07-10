@@ -1,1 +1,66 @@
-.env.secrets
+# See https://help.github.com/articles/ignoring-files/ for about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files — keep .env.example tracked, ignore the rest (incl. .env.secrets)
+.env*
+!.env.example
+
+# runtime database
+db/*.db
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+local-*
+
+# agent / tooling
+.claude
+.z-ai-config
+
+# logs
+*.log
+dev.log
+dev.out.log
+server.log
+
+# skills directory
+/skills/
+
+# sandbox infrastructure (not part of the app)
+/.zscripts/
+Caddyfile
+/download/
+/examples/
+/mini-services/
