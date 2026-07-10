@@ -1,0 +1,36 @@
+// Prisma schema for the Vocalis vocal-training app.
+// SQLite is the configured provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  durationSec Int
+  note        String?
+  createdAt   DateTime @default(now())
+
+  exercises SessionExercise[]
+
+  @@index([date])
+}
+
+model SessionExercise {
+  id           String  @id @default(cuid())
+  sessionId    String
+  exerciseId   String
+  name         String
+  completedSec Int
+  songNote     String?
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
